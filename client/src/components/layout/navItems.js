@@ -21,7 +21,6 @@ export function buildNavItems(t) {
     { to: '/spending', label: () => t('nav.finance'), icon: svg('M3 7h18v12H3zM3 7l3-4h12l3 4M16 13h2') },
     { to: '/demand', label: () => t('nav.demandForecast'), icon: svg('M3 17l6-6 4 4 8-8M15 7h6v6') },
     { to: '/restocking', label: () => t('nav.restocking'), icon: svg('M3 4h2l2.4 11h11L21 7H6.2M9 20h.01M18 20h.01') },
-    // Literal label on purpose: it was never translated in the original nav.
-    { to: '/reports', label: () => 'Reports', icon: svg('M4 20V10M10 20V4M16 20v-7M22 20H2') }
+    { to: '/reports', label: () => t('nav.reports'), icon: svg('M4 20V10M10 20V4M16 20v-7M22 20H2') }
   ]
 }
