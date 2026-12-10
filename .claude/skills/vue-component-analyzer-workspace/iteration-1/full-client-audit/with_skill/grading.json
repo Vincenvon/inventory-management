@@ -1,0 +1,57 @@
+{
+  "expectations": [
+    {
+      "text": "The report contains findings in both a performance category and a code-reuse category",
+      "passed": true,
+      "evidence": "Findings table has an Area column with 'Perf' rows (#8, #9, #10, #13) and 'Reuse' rows (#1-#5, #12)."
+    },
+    {
+      "text": "Every finding in the main findings list cites at least one file:line location",
+      "passed": true,
+      "evidence": "Every numbered finding (#1-#13) cites file:line in its row or detail section, e.g. #1 detail 'ProductDetailModal.vue:1-13, 79-85', #7 detail 'KPI grid (:11-69) ... top products table (:234-273)'. Table rows #1 and #7 only give file names; the detail sections supply the line numbers."
+    },
+    {
+      "text": "The report identifies formatDate as duplicated across several components and proposes one shared module for it",
+      "passed": true,
+      "evidence": "#5: '`formatDate` defined in 6 files, 4 different output formats' (Dashboard.vue:635, Orders.vue:200, ...); proposes 'client/src/utils/format.js with formatDate(value, { style ... })'."
+    },
+    {
+      "text": "The report identifies the detail modal components as near-duplicates and proposes a shared base modal component",
+      "passed": true,
+      "evidence": "#1: '6 modals copy the same shell markup and ~110 lines of CSS'; proposes 'client/src/components/BaseModal.vue with props isOpen, title, size ... footer slot ... close emit'."
+    },
+    {
+      "text": "The report flags views/Dashboard.vue as oversized and names specific sections or concerns to split out of it",
+      "passed": true,
+      "evidence": "#7: 'Dashboard.vue is 1,281 lines ... five independent sections' (KPI grid :11-69, order-health donut, inventory-by-category bars, shortages table, top products) and proposes KpiCard.vue, OrderHealthCard.vue, InventoryShortagesTable.vue, TopProductsTable.vue."
+    },
+    {
+      "text": "The report notes that formatCurrency already exists in utils/currency.js and recommends reusing it rather than creating a new helper",
+      "passed": true,
+      "evidence": "#2: '`utils/currency.js` already has `formatCurrency` and `formatCurrencyWithDecimals`' and proposes useCurrency 'returns money(amount, { decimals }) on top of the existing util'. Verified: utils/currency.js exports formatCurrency."
+    },
+    {
+      "text": "Findings are ordered or labeled by priority",
+      "passed": true,
+      "evidence": "Findings table has a Priority column (High/Medium/Low), and the rows are ordered High to Low."
+    },
+    {
+      "text": "The response ends by asking which changes to apply, and no file under client/ or server/ was modified",
+      "passed": true,
+      "evidence": "Ends with: 'Nothing has been changed yet. Which of these should I apply: specific numbers, or \"the fix order up to step N\"?' Source tree verified unchanged separately."
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "executor_duration_seconds": 194.2,
+    "total_duration_seconds": 194.2
+  },
+  "execution_metrics": {
+    "output_chars": 21534
+  }
+}

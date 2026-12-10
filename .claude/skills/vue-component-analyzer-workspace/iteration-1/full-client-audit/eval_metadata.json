@@ -1,0 +1,14 @@
+{
+  "eval_name": "full-client-audit",
+  "prompt": "can you go through the vue components in client/src and tell me what we could optimize? both performance stuff and places where we're repeating ourselves. don't change anything yet, i just want to see the list first",
+  "assertions": [
+    "The report contains findings in both a performance category and a code-reuse category",
+    "Every finding in the main findings list cites at least one file:line location",
+    "The report identifies formatDate as duplicated across several components and proposes one shared module for it",
+    "The report identifies the detail modal components as near-duplicates and proposes a shared base modal component",
+    "The report flags views/Dashboard.vue as oversized and names specific sections or concerns to split out of it",
+    "The report notes that formatCurrency already exists in utils/currency.js and recommends reusing it rather than creating a new helper",
+    "Findings are ordered or labeled by priority",
+    "The response ends by asking which changes to apply, and no file under client/ or server/ was modified"
+  ]
+}

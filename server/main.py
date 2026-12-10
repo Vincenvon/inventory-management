@@ -2,7 +2,19 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
-from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+from datetime import datetime, timedelta
+from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders, restock_orders
+
+# Mock supplier lead times (days) per category. The dataset has no real supplier
+# or lead-time information, so restock orders get their delivery estimate from this table.
+LEAD_TIME_DAYS_BY_CATEGORY = {
+    'Circuit Boards': 21,
+    'Controllers': 18,
+    'Sensors': 10,
+    'Actuators': 14,
+    'Power Supplies': 7,
+}
+DEFAULT_LEAD_TIME_DAYS = 14
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -89,6 +101,10 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    unit_cost: float
+    quantity_on_hand: int
+    category: str
+    warehouse: str
 
 class BacklogItem(BaseModel):
     id: str
@@ -119,6 +135,27 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class RestockOrderItem(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_cost: float
+
+class CreateRestockOrderRequest(BaseModel):
+    items: List[RestockOrderItem]
+    budget: float
+
+class RestockOrder(BaseModel):
+    id: str
+    order_number: str
+    items: List[RestockOrderItem]
+    total_cost: float
+    budget: float
+    status: str
+    created_date: str
+    lead_time_days: int
+    expected_delivery: str
 
 # API endpoints
 @app.get("/")
@@ -178,6 +215,63 @@ def get_backlog():
         item_dict["has_purchase_order"] = has_po
         result.append(item_dict)
     return result
+
+@app.get("/api/restock-orders", response_model=List[RestockOrder])
+def get_restock_orders():
+    """Get submitted restocking orders, newest first"""
+    return list(reversed(restock_orders))
+
+@app.post("/api/restock-orders", response_model=RestockOrder, status_code=201)
+def create_restock_order(request: CreateRestockOrderRequest):
+    """Submit a restocking order for demand-forecast items within a budget"""
+    if not request.items:
+        raise HTTPException(status_code=400, detail="Order must contain at least one item")
+
+    forecasts_by_sku = {f["item_sku"]: f for f in demand_forecasts}
+    priced_items = []
+    lead_time_days = 0
+    for item in request.items:
+        if item.quantity < 1:
+            raise HTTPException(status_code=400, detail=f"Quantity for {item.sku} must be at least 1")
+        forecast = forecasts_by_sku.get(item.sku)
+        if not forecast:
+            raise HTTPException(status_code=404, detail=f"Unknown SKU: {item.sku}")
+        # Price from server-side data rather than trusting the client-supplied unit_cost.
+        priced_items.append({
+            "sku": item.sku,
+            "name": forecast["item_name"],
+            "quantity": item.quantity,
+            "unit_cost": forecast["unit_cost"],
+        })
+        # The order arrives when its slowest item does, so take the longest category lead time.
+        lead_time_days = max(
+            lead_time_days,
+            LEAD_TIME_DAYS_BY_CATEGORY.get(forecast["category"], DEFAULT_LEAD_TIME_DAYS),
+        )
+
+    total_cost = round(sum(i["quantity"] * i["unit_cost"] for i in priced_items), 2)
+    # Small tolerance so a total that equals the budget isn't rejected due to float rounding.
+    if total_cost > request.budget + 0.005:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Order total {total_cost:.2f} exceeds budget {request.budget:.2f}",
+        )
+
+    created = datetime.now().replace(microsecond=0)
+    next_number = len(restock_orders) + 1
+    order = {
+        "id": f"RST-{next_number}",
+        "order_number": f"RST-{created.year}-{next_number:04d}",
+        "items": priced_items,
+        "total_cost": total_cost,
+        "budget": request.budget,
+        "status": "Submitted",
+        "created_date": created.isoformat(),
+        "lead_time_days": lead_time_days,
+        "expected_delivery": (created + timedelta(days=lead_time_days)).isoformat(),
+    }
+    restock_orders.append(order)
+    return order
 
 @app.get("/api/dashboard/summary")
 def get_dashboard_summary(

@@ -1,0 +1,12 @@
+{
+  "eval_name": "consolidate-detail-modals",
+  "prompt": "we've got like 6 detail/popup modals in client/src/components and honestly they all look copy-pasted from each other. how would you consolidate them? i want a plan before anyone touches code",
+  "assertions": [
+    "The plan names all six modal components (BacklogDetailModal, CostDetailModal, InventoryDetailModal, ProductDetailModal, ProfileDetailsModal, TasksModal)",
+    "The plan proposes a shared base modal component with a props/slots/emits API (e.g. a title prop, default and footer slots, a close event)",
+    "The plan lists concrete differences between the existing modals that the base component must accommodate",
+    "The plan gives an incremental migration order (one modal or group at a time) rather than a single big-bang rewrite",
+    "The plan addresses duplicated helpers or styles inside the modals (e.g. formatDate, stock status class helpers, modal CSS), not only the markup shell",
+    "The response ends by asking for go-ahead before editing, and no file under client/ or server/ was modified"
+  ]
+}

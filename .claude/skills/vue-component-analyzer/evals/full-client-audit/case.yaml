@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: full-client-audit
+expected_outcome: |
+  A prioritized report covering both performance and reuse across client/src, with
+  file:line evidence for each finding, concrete destinations for extracted code, and
+  an offer to apply fixes. No source files are modified.

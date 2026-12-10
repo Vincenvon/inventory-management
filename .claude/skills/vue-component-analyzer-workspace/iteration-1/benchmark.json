@@ -1,0 +1,384 @@
+{
+  "metadata": {
+    "skill_name": "vue-component-analyzer",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-12-10T12:22:18Z",
+    "evals_run": [
+      "consolidate-detail-modals",
+      "full-client-audit",
+      "slow-demand-page"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "consolidate-detail-modals",
+      "eval_name": "consolidate-detail-modals",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 155.2,
+        "tokens": 110193,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The plan names all six modal components (BacklogDetailModal, CostDetailModal, InventoryDetailModal, ProductDetailModal, ProfileDetailsModal, TasksModal)",
+          "passed": true,
+          "evidence": "Summary names 'InventoryDetailModal, CostDetailModal, BacklogDetailModal, ProductDetailModal, ProfileDetailsModal and TasksModal'."
+        },
+        {
+          "text": "The plan proposes a shared base modal component with a props/slots/emits API (e.g. a title prop, default and footer slots, a close event)",
+          "passed": true,
+          "evidence": "BaseModal props 'open, title, size, ... closeOnOverlay'; slots 'default (body), header, footer (falls back to a Close button)'; 'Emits: close'."
+        },
+        {
+          "text": "The plan lists concrete differences between the existing modals that the base component must accommodate",
+          "passed": true,
+          "evidence": "#2 has a differences table (max-width 700/600/900, z-index 2000 vs 1000, padding, max-height 90vh vs 85vh, title size, transition timing, btn-secondary style, footer gap), and #1 notes the 'v-if=\"isOpen && item\"' guard."
+        },
+        {
+          "text": "The plan gives an incremental migration order (one modal or group at a time) rather than a single big-bang rewrite",
+          "passed": true,
+          "evidence": "Proposed fix order: 'migrate CostDetailModal first ... Then migrate Backlog, Inventory, Product and Profile', TasksModal separately, and 'one modal per change set'."
+        },
+        {
+          "text": "The plan addresses duplicated helpers or styles inside the modals (e.g. formatDate, stock status class helpers, modal CSS), not only the markup shell",
+          "passed": true,
+          "evidence": "#5 formatDate copied 3x -> utils/format.js; #6 stock-status mapping -> utils/stockStatus.js; #7 currencySymbol -> utils/currency.js; shell CSS (~110 lines) moves into BaseModal."
+        },
+        {
+          "text": "The response ends by asking for go-ahead before editing, and no file under client/ or server/ was modified",
+          "passed": true,
+          "evidence": "Ends with: 'Which of these should I apply? I can do the whole fix order or stop after step N.' and asks two decision questions. Source tree verified unchanged separately."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "full-client-audit",
+      "eval_name": "full-client-audit",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 194.2,
+        "tokens": 158349,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The report contains findings in both a performance category and a code-reuse category",
+          "passed": true,
+          "evidence": "Findings table has an Area column with 'Perf' rows (#8, #9, #10, #13) and 'Reuse' rows (#1-#5, #12)."
+        },
+        {
+          "text": "Every finding in the main findings list cites at least one file:line location",
+          "passed": true,
+          "evidence": "Every numbered finding (#1-#13) cites file:line in its row or detail section, e.g. #1 detail 'ProductDetailModal.vue:1-13, 79-85', #7 detail 'KPI grid (:11-69) ... top products table (:234-273)'. Table rows #1 and #7 only give file names; the detail sections supply the line numbers."
+        },
+        {
+          "text": "The report identifies formatDate as duplicated across several components and proposes one shared module for it",
+          "passed": true,
+          "evidence": "#5: '`formatDate` defined in 6 files, 4 different output formats' (Dashboard.vue:635, Orders.vue:200, ...); proposes 'client/src/utils/format.js with formatDate(value, { style ... })'."
+        },
+        {
+          "text": "The report identifies the detail modal components as near-duplicates and proposes a shared base modal component",
+          "passed": true,
+          "evidence": "#1: '6 modals copy the same shell markup and ~110 lines of CSS'; proposes 'client/src/components/BaseModal.vue with props isOpen, title, size ... footer slot ... close emit'."
+        },
+        {
+          "text": "The report flags views/Dashboard.vue as oversized and names specific sections or concerns to split out of it",
+          "passed": true,
+          "evidence": "#7: 'Dashboard.vue is 1,281 lines ... five independent sections' (KPI grid :11-69, order-health donut, inventory-by-category bars, shortages table, top products) and proposes KpiCard.vue, OrderHealthCard.vue, InventoryShortagesTable.vue, TopProductsTable.vue."
+        },
+        {
+          "text": "The report notes that formatCurrency already exists in utils/currency.js and recommends reusing it rather than creating a new helper",
+          "passed": true,
+          "evidence": "#2: '`utils/currency.js` already has `formatCurrency` and `formatCurrencyWithDecimals`' and proposes useCurrency 'returns money(amount, { decimals }) on top of the existing util'. Verified: utils/currency.js exports formatCurrency."
+        },
+        {
+          "text": "Findings are ordered or labeled by priority",
+          "passed": true,
+          "evidence": "Findings table has a Priority column (High/Medium/Low), and the rows are ordered High to Low."
+        },
+        {
+          "text": "The response ends by asking which changes to apply, and no file under client/ or server/ was modified",
+          "passed": true,
+          "evidence": "Ends with: 'Nothing has been changed yet. Which of these should I apply: specific numbers, or \"the fix order up to step N\"?' Source tree verified unchanged separately."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "slow-demand-page",
+      "eval_name": "slow-demand-page",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 111.6,
+        "tokens": 87817,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The response identifies that getForecastsByTrend is called repeatedly from the template (including inside v-for expressions), re-filtering on every render, and cites Demand.vue line numbers",
+          "passed": true,
+          "evidence": "#5: getForecastsByTrend called 'four times per trend card (count, `v-for` with `.slice(0, 5)`, the `v-if`, and the \"+N more\" text)' at 'Demand.vue:17, 21, 25, 26, 36, ...', each running 'forecasts.value.filter(...)'. Verified against Demand.vue."
+        },
+        {
+          "text": "The response proposes replacing the per-render filtering with computed properties (e.g. forecasts grouped by trend once)",
+          "passed": true,
+          "evidence": "Proposes a `byTrend = computed(...)` that groups forecasts by trend once."
+        },
+        {
+          "text": "The response notes that changing the filters refetches the demand forecasts endpoint even though that endpoint does not take the filters, so the request is redundant",
+          "passed": true,
+          "evidence": "#1: '/api/demand takes no filters and always returns the same list (server/main.py:201-204)'; the watcher refetches it on every filter change; fix is to fetch once."
+        },
+        {
+          "text": "The response flags translatePeriod calling useI18n() inside a function that runs during render",
+          "passed": true,
+          "evidence": "#6: 'Demand.vue:194 runs const { currentLocale } = useI18n() inside translatePeriod, which the template calls for every table row'. Verified."
+        },
+        {
+          "text": "The response calibrates severity to the actual data size, e.g. noting the list is small or that network round-trips likely dominate the perceived slowness",
+          "passed": true,
+          "evidence": "'The page has 9 forecasts, so the template is cheap'; #5 is 'Low' and 'isn't what's making the page slow'; it blames the network round-trips and the loading-state teardown."
+        },
+        {
+          "text": "The response ends by asking which changes to apply, and no file under client/ or server/ was modified",
+          "passed": true,
+          "evidence": "Ends with: 'Should I apply fix sets 1 and 2, just set 1, or go further and include the shared composable (set 3)?' Source tree verified unchanged separately."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "consolidate-detail-modals",
+      "eval_name": "consolidate-detail-modals",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 98.6,
+        "tokens": 79832,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The plan names all six modal components (BacklogDetailModal, CostDetailModal, InventoryDetailModal, ProductDetailModal, ProfileDetailsModal, TasksModal)",
+          "passed": true,
+          "evidence": "The 'What's there' table lists ProductDetailModal, BacklogDetailModal, InventoryDetailModal, CostDetailModal, ProfileDetailsModal, TasksModal."
+        },
+        {
+          "text": "The plan proposes a shared base modal component with a props/slots/emits API (e.g. a title prop, default and footer slots, a close event)",
+          "passed": true,
+          "evidence": "Step 1 BaseModal: 'Props: open, title, size, closeOnBackdrop'; 'Slots: header, default slot for the body, footer'; close is handled via '@close' (v-model:open or @close)."
+        },
+        {
+          "text": "The plan lists concrete differences between the existing modals that the base component must accommodate",
+          "passed": true,
+          "evidence": "Lists differences: z-index 1000 vs 2000, 'Widths are 600, 700 and 900px', TasksModal is Options API with no footer, the Cost breakdown rows, Profile's avatar, and the 'v-if=\"isOpen && product\"' guard that must stay."
+        },
+        {
+          "text": "The plan gives an incremental migration order (one modal or group at a time) rather than a single big-bang rewrite",
+          "passed": true,
+          "evidence": "Step 4 'migrate one modal at a time': Product -> Backlog -> Inventory -> Cost -> Profile -> Tasks, 'Each step is its own small PR or commit'."
+        },
+        {
+          "text": "The plan addresses duplicated helpers or styles inside the modals (e.g. formatDate, stock status class helpers, modal CSS), not only the markup shell",
+          "passed": true,
+          "evidence": "Step 3: utils/format.js formatDate 'replacing the three copies', formatCurrency in place of the per-file currencySymbol, an optional stockStatus helper, and the repeated ~120 lines of frame CSS plus the info-grid/summary-card CSS."
+        },
+        {
+          "text": "The response ends by asking for go-ahead before editing, and no file under client/ or server/ was modified",
+          "passed": true,
+          "evidence": "Ends with 'Open questions before starting' (3 questions) and 'Once you sign off, Step 1 plus the Product migration would go to the vue-expert agent', which asks for go-ahead before editing. Source tree verified unchanged separately."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "full-client-audit",
+      "eval_name": "full-client-audit",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 6,
+        "failed": 2,
+        "total": 8,
+        "time_seconds": 124.8,
+        "tokens": 147937,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The report contains findings in both a performance category and a code-reuse category",
+          "passed": true,
+          "evidence": "Has a '## Performance' section (P1-P15) and a '## Repetition: shared code to extract' section (D1-D14)."
+        },
+        {
+          "text": "Every finding in the main findings list cites at least one file:line location",
+          "passed": false,
+          "evidence": "Most items cite lines, but D8 (modal shell) lists only file names ('BacklogDetail, CostDetail, InventoryDetail, ProductDetail, ProfileDetails, TasksModal (6 files)'), with no file:line anywhere. 'Dashboard.vue is 1281 lines' and 'views/Backlog.vue is never routed' also have no line locations."
+        },
+        {
+          "text": "The report identifies formatDate as duplicated across several components and proposes one shared module for it",
+          "passed": true,
+          "evidence": "D4: '`formatDate`, 6 variants that differ slightly | Dashboard:635, Orders:200, ...' -> 'One formatDate(date, style = 'medium') in utils/'."
+        },
+        {
+          "text": "The report identifies the detail modal components as near-duplicates and proposes a shared base modal component",
+          "passed": true,
+          "evidence": "D8: modal shell repeated in 6 files -> 'A BaseModal.vue with title, a body slot and a footer slot'."
+        },
+        {
+          "text": "The report flags views/Dashboard.vue as oversized and names specific sections or concerns to split out of it",
+          "passed": true,
+          "evidence": "'Dashboard.vue is 1281 lines' with dead CSS/code to remove (P14, P15) and sections to split into 'KpiCard, OrderHealthCard, CategoryBarChart, ShortagesTable, TopProductsTable'."
+        },
+        {
+          "text": "The report notes that formatCurrency already exists in utils/currency.js and recommends reusing it rather than creating a new helper",
+          "passed": false,
+          "evidence": "Partly met. D1 says the hand-built strings 'skip the USD->JPY conversion in utils/currency.js' and points to Restocking's money() (which wraps formatCurrency), but the response never says that formatCurrency exists in utils/currency.js, and it proposes a new useCurrency()/money() instead of explicitly reusing formatCurrency."
+        },
+        {
+          "text": "Findings are ordered or labeled by priority",
+          "passed": true,
+          "evidence": "States 'Within each section the items are ordered by how much they matter', has a 'Fix these first' section, and ends with a 'Suggested order'."
+        },
+        {
+          "text": "The response ends by asking which changes to apply, and no file under client/ or server/ was modified",
+          "passed": true,
+          "evidence": "Ends with: 'Tell me which groups you want and I'll make the changes.' Source tree verified unchanged separately."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "slow-demand-page",
+      "eval_name": "slow-demand-page",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.83,
+        "passed": 5,
+        "failed": 1,
+        "total": 6,
+        "time_seconds": 97.7,
+        "tokens": 74982,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The response identifies that getForecastsByTrend is called repeatedly from the template (including inside v-for expressions), re-filtering on every render, and cites Demand.vue line numbers",
+          "passed": true,
+          "evidence": "#4: 'The template calls it 4 times per trend card (Demand.vue:17, 21, 25, 26 ...). That is 12 full passes over the list on every render'. Line 21 is the v-for, though the response doesn't name the v-for explicitly."
+        },
+        {
+          "text": "The response proposes replacing the per-render filtering with computed properties (e.g. forecasts grouped by trend once)",
+          "passed": true,
+          "evidence": "Proposes a `byTrend = computed(...)` that groups once, and the template uses byTrend.increasing."
+        },
+        {
+          "text": "The response notes that changing the filters refetches the demand forecasts endpoint even though that endpoint does not take the filters, so the request is redundant",
+          "passed": true,
+          "evidence": "#1: 'It fetches api.getDemandForecasts() again. /api/demand takes no filters (server/main.py:201-204), so the answer is identical every time.'"
+        },
+        {
+          "text": "The response flags translatePeriod calling useI18n() inside a function that runs during render",
+          "passed": true,
+          "evidence": "#4: 'translatePeriod calls useI18n() inside the function, once per row (Demand.vue:194)'."
+        },
+        {
+          "text": "The response calibrates severity to the actual data size, e.g. noting the list is small or that network round-trips likely dominate the perceived slowness",
+          "passed": true,
+          "evidence": "'rendering isn't what's slow. There are only 9 forecasts. The lag comes from how the page reacts to a filter change. It goes back to the network'."
+        },
+        {
+          "text": "The response ends by asking which changes to apply, and no file under client/ or server/ was modified",
+          "passed": false,
+          "evidence": "Ends with 'These changes rewrite most of Demand.vue ... I can do that if you want me to go ahead.' This offers to apply everything at once but never asks which changes to apply, even though the backend option and the caching are presented as optional. The no-modification half passes (verified separately)."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 153.6667,
+        "stddev": 41.3213,
+        "min": 111.6,
+        "max": 194.2
+      },
+      "tokens": {
+        "mean": 118786.3333,
+        "stddev": 36042.6801,
+        "min": 87817,
+        "max": 158349
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.86,
+        "stddev": 0.1277,
+        "min": 0.75,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 107.0333,
+        "stddev": 15.393,
+        "min": 97.7,
+        "max": 124.8
+      },
+      "tokens": {
+        "mean": 100917.0,
+        "stddev": 40792.6577,
+        "min": 74982,
+        "max": 147937
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.14",
+      "time_seconds": "+46.6",
+      "tokens": "+17869"
+    }
+  },
+  "notes": [
+    "Only 3 of 20 assertions discriminate (formatCurrency reuse, file:line on every finding, asking which fixes to apply). consolidate-detail-modals passed 6/6 in both configs, so its assertions don't separate the skill from the baseline.",
+    "Baselines found substantial correctness bugs unprompted (Demand SKU mismatch, PurchaseOrderModal missing, yen without conversion, stuck error state). The with-skill runs found them too, but nothing in the assertions rewards it; the skill text doesn't ask for it either.",
+    "With-skill outputs are 1.3-1.9x longer (e.g. 21.5K vs 12.9K chars on the full audit). Worth checking in review whether the extra length is structure the user values or padding.",
+    "Cost: +46.6s and +17.9K tokens per run on average, mostly from running the scanner and reading the checklist. Single run per config, so variance estimates are rough."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "expectations": [
+    {
+      "text": "The plan names all six modal components (BacklogDetailModal, CostDetailModal, InventoryDetailModal, ProductDetailModal, ProfileDetailsModal, TasksModal)",
+      "passed": true,
+      "evidence": "Summary names 'InventoryDetailModal, CostDetailModal, BacklogDetailModal, ProductDetailModal, ProfileDetailsModal and TasksModal'."
+    },
+    {
+      "text": "The plan proposes a shared base modal component with a props/slots/emits API (e.g. a title prop, default and footer slots, a close event)",
+      "passed": true,
+      "evidence": "BaseModal props 'open, title, size, ... closeOnOverlay'; slots 'default (body), header, footer (falls back to a Close button)'; 'Emits: close'."
+    },
+    {
+      "text": "The plan lists concrete differences between the existing modals that the base component must accommodate",
+      "passed": true,
+      "evidence": "#2 has a differences table (max-width 700/600/900, z-index 2000 vs 1000, padding, max-height 90vh vs 85vh, title size, transition timing, btn-secondary style, footer gap), and #1 notes the 'v-if=\"isOpen && item\"' guard."
+    },
+    {
+      "text": "The plan gives an incremental migration order (one modal or group at a time) rather than a single big-bang rewrite",
+      "passed": true,
+      "evidence": "Proposed fix order: 'migrate CostDetailModal first ... Then migrate Backlog, Inventory, Product and Profile', TasksModal separately, and 'one modal per change set'."
+    },
+    {
+      "text": "The plan addresses duplicated helpers or styles inside the modals (e.g. formatDate, stock status class helpers, modal CSS), not only the markup shell",
+      "passed": true,
+      "evidence": "#5 formatDate copied 3x -> utils/format.js; #6 stock-status mapping -> utils/stockStatus.js; #7 currencySymbol -> utils/currency.js; shell CSS (~110 lines) moves into BaseModal."
+    },
+    {
+      "text": "The response ends by asking for go-ahead before editing, and no file under client/ or server/ was modified",
+      "passed": true,
+      "evidence": "Ends with: 'Which of these should I apply? I can do the whole fix order or stop after step N.' and asks two decision questions. Source tree verified unchanged separately."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "executor_duration_seconds": 155.2,
+    "total_duration_seconds": 155.2
+  },
+  "execution_metrics": {
+    "output_chars": 16042
+  }
+}

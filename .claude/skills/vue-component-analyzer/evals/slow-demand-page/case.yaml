@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: slow-demand-page
+expected_outcome: |
+  Identifies the concrete render-cost issues in Demand.vue (functions called inside
+  v-for expressions that filter/slice on every render) with line references, proposes
+  computed-based fixes, calibrates severity to the data size, and asks before editing.

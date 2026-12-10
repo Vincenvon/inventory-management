@@ -1,0 +1,57 @@
+{
+  "expectations": [
+    {
+      "text": "The report contains findings in both a performance category and a code-reuse category",
+      "passed": true,
+      "evidence": "Has a '## Performance' section (P1-P15) and a '## Repetition: shared code to extract' section (D1-D14)."
+    },
+    {
+      "text": "Every finding in the main findings list cites at least one file:line location",
+      "passed": false,
+      "evidence": "Most items cite lines, but D8 (modal shell) lists only file names ('BacklogDetail, CostDetail, InventoryDetail, ProductDetail, ProfileDetails, TasksModal (6 files)'), with no file:line anywhere. 'Dashboard.vue is 1281 lines' and 'views/Backlog.vue is never routed' also have no line locations."
+    },
+    {
+      "text": "The report identifies formatDate as duplicated across several components and proposes one shared module for it",
+      "passed": true,
+      "evidence": "D4: '`formatDate`, 6 variants that differ slightly | Dashboard:635, Orders:200, ...' -> 'One formatDate(date, style = 'medium') in utils/'."
+    },
+    {
+      "text": "The report identifies the detail modal components as near-duplicates and proposes a shared base modal component",
+      "passed": true,
+      "evidence": "D8: modal shell repeated in 6 files -> 'A BaseModal.vue with title, a body slot and a footer slot'."
+    },
+    {
+      "text": "The report flags views/Dashboard.vue as oversized and names specific sections or concerns to split out of it",
+      "passed": true,
+      "evidence": "'Dashboard.vue is 1281 lines' with dead CSS/code to remove (P14, P15) and sections to split into 'KpiCard, OrderHealthCard, CategoryBarChart, ShortagesTable, TopProductsTable'."
+    },
+    {
+      "text": "The report notes that formatCurrency already exists in utils/currency.js and recommends reusing it rather than creating a new helper",
+      "passed": false,
+      "evidence": "Partly met. D1 says the hand-built strings 'skip the USD->JPY conversion in utils/currency.js' and points to Restocking's money() (which wraps formatCurrency), but the response never says that formatCurrency exists in utils/currency.js, and it proposes a new useCurrency()/money() instead of explicitly reusing formatCurrency."
+    },
+    {
+      "text": "Findings are ordered or labeled by priority",
+      "passed": true,
+      "evidence": "States 'Within each section the items are ordered by how much they matter', has a 'Fix these first' section, and ends with a 'Suggested order'."
+    },
+    {
+      "text": "The response ends by asking which changes to apply, and no file under client/ or server/ was modified",
+      "passed": true,
+      "evidence": "Ends with: 'Tell me which groups you want and I'll make the changes.' Source tree verified unchanged separately."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 2,
+    "total": 8,
+    "pass_rate": 0.75
+  },
+  "timing": {
+    "executor_duration_seconds": 124.8,
+    "total_duration_seconds": 124.8
+  },
+  "execution_metrics": {
+    "output_chars": 12871
+  }
+}

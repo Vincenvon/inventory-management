@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: consolidate-detail-modals
+expected_outcome: |
+  A consolidation plan for the modal components: identifies the shared skeleton, proposes
+  a base modal component with props/slots/emits, notes the differences between the
+  existing modals, gives a migration order, and asks before editing. No files modified.
