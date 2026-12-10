@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: sidebar-dark-mode-keep-colors
+expected_outcome: |
+  A collapsible left sidebar replaces the top nav with all original routes and labels;
+  a dark-mode toggle switches the theme app-wide via CSS variables and is remembered;
+  the light theme keeps the existing slate (#0f172a, #64748b, #e2e8f0) and blue (#2563eb)
+  colors; spacing uses a consistent scale; the client builds.

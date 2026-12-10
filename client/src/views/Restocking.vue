@@ -231,30 +231,86 @@ onMounted(loadData)
 
 <style scoped>
 .budget-card {
-  padding: 1.25rem 1.5rem;
-  margin-bottom: 1.5rem;
+  /* padding, border, radius and shadow come from the global .card */
+  margin-bottom: var(--space-6);
 }
 
 .budget-label {
   display: block;
-  font-size: 0.875rem;
-  color: #64748b;
-  margin-bottom: 0.75rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-3);
 }
 
 .budget-label strong {
-  color: #0f172a;
+  color: var(--color-text);
 }
 
+/* Themed range slider. Pseudo-elements must be styled per engine (WebKit / Firefox);
+   rules can't be combined in one selector list or the browser drops the whole list. */
 .budget-slider {
   width: 100%;
-  accent-color: #0f172a;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.budget-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  /* tinted with the brand color; color-mix keeps it readable in both themes */
+  background: color-mix(in srgb, var(--color-primary) 28%, var(--color-surface-muted));
+}
+
+.budget-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  /* tinted with the brand color; color-mix keeps it readable in both themes */
+  background: color-mix(in srgb, var(--color-primary) 28%, var(--color-surface-muted));
+}
+
+.budget-slider::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-primary);
+}
+
+.budget-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px; /* centers the 18px thumb on the 6px track */
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 3px solid var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-primary), var(--shadow-sm);
+}
+
+.budget-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 3px solid var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-primary), var(--shadow-sm);
+}
+
+.budget-slider:focus-visible {
+  outline: none;
+}
+.budget-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px var(--color-primary), 0 0 0 5px var(--color-focus-ring);
+}
+.budget-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 1px var(--color-primary), 0 0 0 5px var(--color-focus-ring);
 }
 
 .budget-hint {
-  font-size: 0.813rem;
-  color: #64748b;
-  margin-top: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: var(--space-2);
 }
 
 .header-row {
@@ -264,55 +320,58 @@ onMounted(loadData)
 }
 
 .btn-primary {
-  background: #0f172a;
-  color: white;
-  border: 1px solid #0f172a;
-  border-radius: 6px;
-  padding: 0.5rem 1.25rem;
-  font-size: 0.875rem;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
   font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background var(--duration) var(--ease);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 
 .btn-primary:disabled {
-  background: #cbd5e1;
-  border-color: #cbd5e1;
+  background: var(--color-surface-muted);
+  border-color: var(--color-border);
+  color: var(--color-text-subtle);
   cursor: not-allowed;
 }
 
 .success-message {
-  background: #d1fae5;
-  border: 1px solid #10b981;
-  color: #065f46;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
-  font-size: 0.875rem;
+  background: var(--color-success-soft);
+  border: 1px solid var(--color-success);
+  color: var(--color-success-text);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
 }
 
 .success-message a {
-  margin-left: 0.5rem;
-  color: #065f46;
+  margin-left: var(--space-2);
+  color: var(--color-success-text);
   font-weight: 600;
 }
 
 .submit-error {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 }
 
 .partial-note {
-  font-size: 0.75rem;
-  color: #b45309;
+  font-size: var(--text-xs);
+  color: var(--color-warning-text);
 }
 
 .empty {
-  padding: 1.5rem;
-  color: #64748b;
+  padding: var(--space-6);
+  color: var(--color-text-muted);
   text-align: center;
 }
 </style>

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: full-saas-redesign
+expected_outcome: |
+  The top nav in client/src/App.vue is replaced by a left sidebar containing every
+  previously linked route with the same labels; header utilities (language switcher,
+  profile menu) and the FilterBar still render; the sidebar collapses on desktop and is
+  a drawer on mobile; a token file with spacing/color variables exists and global styles
+  use it; a dark theme exists; the client builds; no data/logic changes.
