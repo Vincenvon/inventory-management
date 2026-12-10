@@ -64,6 +64,29 @@ export const api = {
     return response.data
   },
 
+  // Reports honor the same global filters as orders (warehouse, category, status, month)
+  async getQuarterlyReports(filters = {}) {
+    const params = new URLSearchParams()
+    if (filters.warehouse && filters.warehouse !== 'all') params.append('warehouse', filters.warehouse)
+    if (filters.category && filters.category !== 'all') params.append('category', filters.category)
+    if (filters.status && filters.status !== 'all') params.append('status', filters.status)
+    if (filters.month && filters.month !== 'all') params.append('month', filters.month)
+
+    const response = await axios.get(`${API_BASE_URL}/reports/quarterly?${params.toString()}`)
+    return response.data
+  },
+
+  async getMonthlyTrends(filters = {}) {
+    const params = new URLSearchParams()
+    if (filters.warehouse && filters.warehouse !== 'all') params.append('warehouse', filters.warehouse)
+    if (filters.category && filters.category !== 'all') params.append('category', filters.category)
+    if (filters.status && filters.status !== 'all') params.append('status', filters.status)
+    if (filters.month && filters.month !== 'all') params.append('month', filters.month)
+
+    const response = await axios.get(`${API_BASE_URL}/reports/monthly-trends?${params.toString()}`)
+    return response.data
+  },
+
   async getSpendingSummary() {
     const response = await axios.get(`${API_BASE_URL}/spending/summary`)
     return response.data
@@ -112,5 +135,17 @@ export const api = {
   async getPurchaseOrderByBacklogItem(backlogItemId) {
     const response = await axios.get(`${API_BASE_URL}/purchase-orders/${backlogItemId}`)
     return response.data
-  }
+  },
+
+  // NOTE: formatting below is intentionally messy (inconsistent spacing, quotes,
+  // semicolons, indentation) for formatter/linter testing. Logic is valid.
+  // Returns inventory items whose quantity_on_hand is at or below reorder_point.
+      async   getLowStockItems( filters={} ){
+    const params=new URLSearchParams( ) ;
+        if(filters.warehouse&&filters.warehouse!=="all")params.append( "warehouse",filters.warehouse )
+  if (filters.category   &&   filters.category !== 'all')    { params.append('category',filters.category);}
+   const response =await axios.get( `${API_BASE_URL}/inventory?${ params.toString() }` )
+          return response.data.filter( item=>{ return item.quantity_on_hand<=item.reorder_point
+      } )
+}
 }
